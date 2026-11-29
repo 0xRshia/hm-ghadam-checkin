@@ -66,15 +66,7 @@ a { color: inherit; text-decoration: none; }
 }
 .brand, .header-actions, .nav-action, .button { display: inline-flex; align-items: center; }
 .brand { gap: 8px; }
-.brand-symbol {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  background: var(--orange);
-  border-radius: 12px;
-}
-.brand-symbol img { max-width: 100%; height: auto; }
+.brand-symbol { display: block; }
 .brand-wordmark { display: block; width: 68px; height: auto; }
 .header-actions { gap: 10px; }
 .nav-action {
@@ -153,7 +145,7 @@ main {
 .finder-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 7px; }
 .finder-frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 7px; }
 .view-center { z-index: 1; display: grid; place-items: center; pointer-events: none; }
-.finder-symbol { display: block; opacity: .92; }
+.finder-symbol { display: block; border-radius: 18px; }
 .result-icon, .spinner { display: none; }
 .viewfinder[data-mode="live"] video { visibility: visible; }
 .viewfinder[data-mode="live"] .view-center, .viewfinder[data-mode="live"] .view-grid,

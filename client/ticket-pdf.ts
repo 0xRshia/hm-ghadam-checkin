@@ -81,7 +81,7 @@ export async function ticketPdf({ ticket, qr }: IssuedTicket): Promise<Blob> {
   const [regular, bold, symbol, wordmark] = await Promise.all([
     document.fonts.load(`400 32px ${face}`, "هم‌قدم"),
     document.fonts.load(`700 42px ${face}`, "هم‌قدم"),
-    brandImage("/brand/hamghadam-symbol.svg"),
+    brandImage("/brand/hamghadam-squirrel-a89435c18ee5.png"),
     brandImage("/brand/hamghadam-wordmark.svg"),
   ]);
   if (!regular.length || !bold.length) throw new Error("قلم فارسی بلیت بارگذاری نشد.");
@@ -94,7 +94,6 @@ export async function ticketPdf({ ticket, qr }: IssuedTicket): Promise<Blob> {
   context.fillStyle = orange;
   context.fillRect(0, 0, width, height);
   panel(context, 34, 34, 632, 922, 25, "#ffffff");
-  panel(context, 546, 76, 68, 68, 18, orange);
   context.drawImage(symbol, 546, 76, 68, 68);
   context.drawImage(wordmark, 417, 86, 116, 48);
   print(context, "بلیت ورود", 614, 214, 56, 700);
