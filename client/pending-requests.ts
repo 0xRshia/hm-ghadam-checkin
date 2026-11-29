@@ -24,6 +24,7 @@ export class PendingRequests {
 
   private refresh() {
     const now = Date.now();
+    let changed = false;
     if (!this.unsaved) {
       try {
         const raw = JSON.parse(sessionStorage.getItem(this.storageKey) ?? "[]");
@@ -34,22 +35,22 @@ export class PendingRequests {
           if (typeof entry?.fingerprint !== "string" || !validFingerprint.test(entry.fingerprint)) continue;
           if (typeof entry.requestId !== "string" || !validRequestId.test(entry.requestId)) continue;
           if (this.lifetimeMs && !Number.isSafeInteger(entry.expiresAt)) continue;
+          const expiresAt = this.lifetimeMs ? Math.min(entry.expiresAt, now + this.lifetimeMs) : undefined;
+          if (expiresAt !== entry.expiresAt) changed = true;
           restored.set(entry.fingerprint, {
-            fingerprint: entry.fingerprint, requestId: entry.requestId,
-            expiresAt: this.lifetimeMs ? Math.min(entry.expiresAt, now + this.lifetimeMs) : undefined,
+            fingerprint: entry.fingerprint, requestId: entry.requestId, expiresAt,
           });
         }
         this.receipts = restored;
       } catch { /* The current page can recover attempts even when storage is unavailable. */ }
     }
-    let expired = false;
     for (const [key, receipt] of this.receipts) {
       if (receipt.expiresAt !== undefined && receipt.expiresAt <= now) {
         this.receipts.delete(key);
-        expired = true;
+        changed = true;
       }
     }
-    if (expired || this.unsaved) this.save();
+    if (changed || this.unsaved) this.save();
     this.scheduleExpiry();
   }
 
