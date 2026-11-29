@@ -1,4 +1,5 @@
 import { invalidPhoneMessage, normalizeContactPhone } from "../shared/phone";
+import { fingerprint, PendingRequests, type Receipt } from "./pending-requests";
 import { ApiError, byId, errorText, issueDate, request, type IssuedTicket, type Ticket } from "./shared";
 
 const sessionPanel = byId("session-panel");
@@ -142,31 +143,7 @@ logout.addEventListener("click", async () => {
   }
 });
 
-const storageKey = "hmghadam.pendingIssue";
-type Receipt = { fingerprint: string; requestId: string };
-let pendingIssue: Receipt | undefined;
-try {
-  const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
-  if (typeof saved?.fingerprint === "string" && typeof saved?.requestId === "string") pendingIssue = saved;
-} catch { /* Storage can be unavailable in private sessions. */ }
-
-function saveReceipt(receipt?: Receipt) {
-  pendingIssue = receipt;
-  try {
-    if (receipt) sessionStorage.setItem(storageKey, JSON.stringify(receipt));
-    else sessionStorage.removeItem(storageKey);
-  } catch { /* The in-memory receipt still covers a retry in this page. */ }
-}
-
-async function issueRequestId(name: string, phone: string) {
-  // A lost response can be retried after a reload, without storing the attendee's details.
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([name, phone])));
-  const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-  if (pendingIssue?.fingerprint === fingerprint) return pendingIssue.requestId;
-  const requestId = crypto.randomUUID();
-  saveReceipt({ fingerprint, requestId });
-  return requestId;
-}
+const pendingIssues = new PendingRequests("hmghadam.pendingIssue");
 
 function download(blob: Blob, id: string) {
   const url = URL.createObjectURL(blob);
@@ -205,13 +182,19 @@ issueForm.addEventListener("submit", async event => {
   lockIssue(true);
   message(issueMessage, "");
   let created = false;
+  let receipt: Receipt | undefined;
   try {
-    const requestId = await issueRequestId(name, phone);
+    const key = await fingerprint(JSON.stringify([name, phone]));
     if (generation !== sessionGeneration) return;
-    const data = await request<IssuedTicket>("/api/admin/tickets", { name, phone, requestId });
+    receipt = pendingIssues.begin(key);
+    const data = await request<IssuedTicket>("/api/admin/tickets", { name, phone, requestId: receipt.requestId });
     if (generation !== sessionGeneration) return;
+    if (typeof data?.ticket?.id !== "string" || data.ticket.name !== name || data.ticket.phone !== phone ||
+        typeof data.qr !== "string" || !data.qr) {
+      throw new Error("پاسخ صدور کامل نبود. با همین مشخصات دوباره تلاش کنید.");
+    }
+    pendingIssues.confirm(receipt);
     created = true;
-    saveReceipt();
     issueForm.reset();
     issued = [data.ticket, ...issued.filter(ticket => ticket.id !== data.ticket.id)];
     renderTickets();
@@ -223,6 +206,9 @@ issueForm.addEventListener("submit", async event => {
     nameInput.focus();
   } catch (error) {
     if (generation !== sessionGeneration || expired(error)) return;
+    if (receipt && error instanceof ApiError && (error.status === 400 || error.status === 409)) {
+      pendingIssues.confirm(receipt);
+    }
     message(issueMessage, created
       ? "بلیت صادر شد، اما فایل آماده نشد. آن را از فهرست بلیت‌های صادرشده دانلود کنید."
       : errorText(error));

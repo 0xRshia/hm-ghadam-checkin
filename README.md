@@ -8,6 +8,8 @@ Anyone with the scanner link **and a copy of a valid QR** can consume that admis
 
 The admin list opens with the newest 100 tickets. Use «نمایش بلیت‌های بیشتر» to reach and download older tickets. Authenticated clients can pass the response’s optional `nextCursor` to `GET /api/admin/tickets?cursor=<ticket-id>` to continue in issuance order.
 
+The interface and PDF tickets bundle Vazirmatn under the SIL Open Font License. Permission to redistribute the main app’s commercial Darbareh font in this public repository has yet to be established. [Bundled font license](public/fonts/OFL.txt)
+
 ## Run locally
 
 Use Node.js 24 and npm. From the project root:

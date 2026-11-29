@@ -1,9 +1,10 @@
 import QrScanner from "qr-scanner";
+import { fingerprint, PendingRequests, type Receipt } from "./pending-requests";
 import { byId, errorText, request } from "./shared";
 
 type Phase = "idle" | "starting" | "camera" | "image" | "submitting" | "result" | "retry";
 type CheckResult = { status: "accepted"; name: string } | { status: "already_checked_in" | "invalid" };
-type Attempt = { qr: string; attemptId: string };
+type Attempt = { qr: string; receipt?: Receipt };
 
 const viewfinder = byId("viewfinder");
 const heading = byId("scan-heading");
@@ -18,6 +19,7 @@ const retryButton = byId<HTMLButtonElement>("retry-check");
 const resultIcon = document.querySelector<SVGUseElement>("#result-icon")!;
 const cameraIcon = cameraButton.querySelector("use")!;
 const idleText = description.textContent!;
+const pendingScans = new PendingRequests("hmghadam.pendingScans", 15 * 60_000);
 let phase: Phase = "idle";
 let captureId = 0;
 let cameraStream: MediaStream | undefined;
@@ -58,9 +60,15 @@ function ready(details = idleText) {
 }
 
 async function submit(attempt: Attempt) {
+  const id = captureId;
+  // Close the gate synchronously, before hashing can yield to another frame or tap.
   display("submitting", "در حال بررسی بلیت…", "تا دریافت نتیجه صبر کنید.", "busy");
   try {
-    const result = await request<CheckResult>("/api/check-in", attempt);
+    const key = attempt.receipt?.fingerprint ?? await fingerprint(attempt.qr);
+    if (id !== captureId) return;
+    attempt.receipt = pendingScans.begin(key, attempt.receipt?.requestId);
+    const result = await request<CheckResult>("/api/check-in", { qr: attempt.qr, attemptId: attempt.receipt.requestId });
+    if (id !== captureId) return;
     if (result.status === "accepted" && typeof result.name === "string" && result.name.trim()) {
       display("result", "ورود ثبت شد", result.name, "accepted");
     } else if (result.status === "already_checked_in") {
@@ -70,9 +78,11 @@ async function submit(attempt: Attempt) {
     } else {
       throw new Error("پاسخ سرویس کامل نبود. همین بلیت را دوباره بررسی کنید.");
     }
+    pendingScans.confirm(attempt.receipt);
     pending = undefined;
   } catch (error) {
-    display("retry", "نتیجهٔ ورود مشخص نیست", errorText(error), "uncertain");
+    if (id !== captureId) return;
+    display("retry", attempt.receipt ? "نتیجهٔ ورود مشخص نیست" : "بررسی بلیت آغاز نشد", errorText(error), "uncertain");
   }
   heading.focus({ preventScroll: true });
 }
@@ -81,7 +91,7 @@ function decoded(qr: string, source: "camera" | "image") {
   if (phase !== source) return;
   lastSource = source;
   stopCapture();
-  pending = { qr, attemptId: crypto.randomUUID() };
+  pending = { qr };
   void submit(pending);
 }
 
@@ -249,5 +259,9 @@ function leaveCamera() {
     ready();
   }
 }
-window.addEventListener("pagehide", leaveCamera);
+window.addEventListener("pagehide", () => {
+  stopCapture();
+  pending = undefined;
+  ready();
+});
 document.addEventListener("visibilitychange", () => { if (document.hidden) leaveCamera(); });
