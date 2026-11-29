@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff8142">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/client/style.css">
+  <title>مدیریت بلیت‌ها | هم‌قدم</title>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner">
+    <span class="brand"><span class="brand-symbol"><img src="/brand/hamghadam-symbol.svg" width="42" height="42" alt=""></span><img class="brand-wordmark" src="/brand/hamghadam-wordmark.svg" width="73" height="30" alt="هم‌قدم"></span>
+    <nav aria-label="راهبری" class="header-actions">
+      <a class="nav-action" href="/scan"><svg class="icon" aria-hidden="true"><use href="/icons.svg#scan"></use></svg>اسکن بلیت</a>
+      <button id="logout" class="nav-action" type="button" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#logout"></use></svg>خروج</button>
+    </nav>
+  </div></header>
+  <main class="admin-page">
+    <div id="session-panel" class="session-panel">
+      <p id="session-message" role="status">در حال بررسی نشست مدیریت…</p>
+      <button id="session-retry" class="button secondary" type="button" hidden>تلاش دوباره</button>
+    </div>
+    <section id="login-panel" class="holder login-holder" aria-labelledby="login-heading" hidden>
+      <div class="paper">
+        <div class="paper-heading"><span class="paper-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#lock"></use></svg></span>
+          <h1 id="login-heading">ورود مدیر</h1>
+          <p>برای صدور و دریافت بلیت، رمز عبور مدیریت را وارد کنید.</p>
+        </div>
+        <form id="login-form" class="paper-body form-stack" method="post">
+          <label for="password">رمز عبور</label>
+          <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+          <p class="message" id="login-message" role="alert" hidden></p>
+          <button id="login-button" type="submit" class="button primary">ورود به مدیریت</button>
+        </form>
+      </div>
+    </section>
+    <div id="dashboard" class="admin-layout" hidden>
+      <section class="holder issue-holder" aria-labelledby="issue-heading"><div class="paper">
+        <div class="paper-heading"><span class="paper-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#ticket"></use></svg></span>
+          <h1 id="issue-heading">صدور بلیت</h1>
+          <p>بلیت به نام شرکت‌کننده صادر و فایل PDF آن دانلود می‌شود.</p>
+        </div>
+        <form id="issue-form" class="paper-body form-stack" method="post">
+          <label for="holder-name">نام و نام خانوادگی</label>
+          <input id="holder-name" name="name" type="text" autocomplete="off" required>
+          <label for="phone">شمارهٔ تماس</label>
+          <input id="phone" name="phone" type="tel" dir="ltr" autocomplete="off" inputmode="tel" aria-describedby="phone-hint" required>
+          <small id="phone-hint" class="phone-hint">شمارهٔ ثابت یا همراه را وارد کنید. شمارهٔ بین‌المللی را با <bdi dir="ltr">+</bdi> یا ۰۰ شروع کنید.</small>
+          <p class="message" id="issue-message" role="status" hidden></p>
+          <button id="issue-button" type="submit" class="button primary"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"></use></svg><span>صدور و دانلود بلیت</span></button>
+        </form>
+      </div></section>
+      <section class="issued-section" aria-labelledby="issued-heading">
+        <div class="section-head"><h2 id="issued-heading">بلیت‌های صادرشده</h2>
+          <button id="refresh" type="button" class="nav-action" aria-label="تازه‌سازی فهرست بلیت‌ها"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg></button>
+        </div>
+        <p class="list-message" id="list-message" role="status"></p>
+        <ul id="tickets" class="tickets"></ul>
+        <p class="list-message" id="older-message" role="status" hidden></p>
+        <button id="load-older" class="button secondary load-older" type="button" aria-controls="tickets" hidden>نمایش بلیت‌های بیشتر</button>
+      </section>
+    </div>
+    <noscript>برای مدیریت بلیت‌ها، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+  </main>
+  <script type="module" src="/client/admin.ts"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: hm-ghadam-checkin
+
+services:
+  checkin:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in the runtime environment file}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Generate an admin password hash}
+      TICKET_SIGNING_KEY: ${TICKET_SIGNING_KEY:?Generate a 32-byte hex signing key}
+      HOST: 0.0.0.0
+      PORT: "3217"
+      DATABASE_PATH: /data/checkin.sqlite
+    ports:
+      - "127.0.0.1:3217:3217"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3217/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      start_period: 5s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  data:
+    name: hm-ghadam-checkin-data

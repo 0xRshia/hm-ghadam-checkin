@@ -1,0 +1,43 @@
+name: Check-in CI
+
+on:
+  push:
+    branches: [stage]
+  pull_request:
+    branches: [stage]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Install the browser and PDF renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - name: Start the container and check both pages
+        run: |
+          export APP_ORIGIN=http://localhost:3217
+          ADMIN_PASSWORD_HASH=$(openssl rand -hex 24 | node scripts/password.mjs)
+          TICKET_SIGNING_KEY=$(openssl rand -hex 32)
+          export ADMIN_PASSWORD_HASH TICKET_SIGNING_KEY
+          docker compose up --build -d --wait
+          curl --fail --silent --show-error "$APP_ORIGIN/scan" --output /dev/null
+          curl --fail --silent --show-error "$APP_ORIGIN/admin" --output /dev/null

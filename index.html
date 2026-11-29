@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff8142">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/client/style.css">
+  <title>اسکن بلیت | هم‌قدم</title>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner">
+    <span class="brand"><span class="brand-symbol"><img src="/brand/hamghadam-symbol.svg" width="42" height="42" alt=""></span><img class="brand-wordmark" src="/brand/hamghadam-wordmark.svg" width="73" height="30" alt="هم‌قدم"></span>
+    <a class="nav-action" href="/admin"><svg class="icon" aria-hidden="true"><use href="/icons.svg#lock"></use></svg>مدیریت بلیت‌ها</a>
+  </div></header>
+  <main class="scanner-page">
+    <div class="holder scanner-holder">
+      <section class="scan-ticket" aria-labelledby="scan-heading">
+        <div class="scanner-pane">
+          <div class="viewfinder" id="viewfinder" data-mode="idle">
+            <video id="video" playsinline muted aria-label="تصویر زندهٔ دوربین"></video>
+            <div class="view-grid" aria-hidden="true"></div>
+            <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="view-center" aria-hidden="true">
+              <img class="finder-symbol" src="/brand/hamghadam-symbol.svg" width="90" height="90" alt="">
+              <svg class="result-icon icon"><use id="result-icon"></use></svg>
+              <span class="spinner"></span>
+            </div>
+          </div>
+        </div>
+        <div class="scan-paper">
+          <div aria-live="polite" aria-atomic="true">
+            <h1 id="scan-heading" tabindex="-1">اسکن بلیت</h1>
+            <p class="scan-description" id="scan-description">برای ثبت ورود، کد QR بلیت را با دوربین بخوانید یا تصویر آن را انتخاب کنید.</p>
+          </div>
+          <div class="scan-actions">
+            <button id="camera-action" type="button" class="button primary"><svg class="icon" aria-hidden="true"><use href="/icons.svg#camera"></use></svg><span id="camera-label">روشن کردن دوربین</span></button>
+            <button id="image-action" type="button" class="button secondary"><svg class="icon" aria-hidden="true"><use href="/icons.svg#image"></use></svg>انتخاب تصویر بلیت</button>
+            <input id="image-file" type="file" accept="image/*" aria-label="تصویر کد QR بلیت" hidden>
+            <button id="retry-check" type="button" class="button primary" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>بررسی دوبارهٔ همین بلیت</button>
+            <button id="next-ticket" type="button" class="button primary" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#scan"></use></svg>اسکن بلیت بعدی</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <noscript>برای استفاده از اسکنر، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+  </main>
+  <script type="module" src="/client/scanner.ts"></script>
+</body>
+</html>

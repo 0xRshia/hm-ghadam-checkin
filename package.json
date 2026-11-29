@@ -1,0 +1,31 @@
+{
+  "name": "hm-ghadam-checkin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "start": "node --env-file-if-exists=.env server/index.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "lint": "oxlint --deny-warnings .",
+    "test": "node --test \"tests/server*.{ts,mjs}\"",
+    "test:browser": "node --test tests/browser.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "qr-scanner": "1.4.2",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/qrcode": "1.5.6",
+    "oxlint": "1.95.0",
+    "playwright": "1.63.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

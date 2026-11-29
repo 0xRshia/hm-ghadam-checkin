@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+[ "$RENEWED_LINEAGE" = "/etc/letsencrypt/live/scan.hmghadam.app" ] || exit 0
+nginx -t && systemctl reload nginx
